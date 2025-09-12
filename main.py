@@ -5,7 +5,7 @@ from app.database import engine
 from app import models
 
 # 데이터베이스 테이블 생성
-# models.Base.metadata.create_all(bind=engine)
+models.User.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title="HIOT API",
