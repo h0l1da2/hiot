@@ -1,8 +1,11 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+
+from app.exception.not_found_exception import not_found_exception
 from app.routers import health, users
 from app.database import engine
 from app import models
+from app.handler.exception_hanlder import not_found_exception_handler
 
 # 데이터베이스 테이블 생성
 models.User.metadata.create_all(bind=engine)
@@ -12,6 +15,9 @@ app = FastAPI(
     description="FastAPI 프로젝트",
     version="1.0.0"
 )
+
+# 예외 핸들러 등록
+app.add_exception_handler(not_found_exception, not_found_exception_handler)
 
 # CORS 설정
 app.add_middleware(
