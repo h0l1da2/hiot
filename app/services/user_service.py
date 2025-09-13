@@ -1,7 +1,8 @@
+import logging
 from typing import Optional
 
 from sqlalchemy.orm import Session
-from app.exception.not_found_exception import not_found_exception
+from app.exception.exception import NotFoundException
 from app.models.user import User
 from app.schemas import UserResponse
 from app.schemas.user import UserBase
@@ -23,15 +24,20 @@ class UserService:
                                      .filter(User.username == user.username)
                                      .first())
         if not find_user:
-            raise not_found_exception()
+            logging.error(f"User {user.username} not found")
+            raise NotFoundException()
 
         is_pwd_valid: bool = self._verify_password(user.password, find_user.username)
         if not is_pwd_valid:
-            raise not_found_exception()
+            logging.error(f"User {user.username} doesn't exist")
+            raise NotFoundException()
 
-        return UserResponse(
+        user_res = UserResponse(
             id=find_user.id,
             username=find_user.username,
             is_active=find_user.is_active
         )
+
+        logging.info(f"User {user.username} logged in successfully")
+        return user_res
 
